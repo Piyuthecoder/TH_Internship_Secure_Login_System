@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Verify code — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-card">
+    <span class="eyebrow">Step 2 of 2</span>
+    <h1 class="auth-title">Enter your authentication code</h1>
+    <p class="auth-sub">Signed in as <strong>{{ username }}</strong>. Open your authenticator app for the current 6-digit code.</p>
+
+    <form method="POST" action="{{ url_for('verify_2fa') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field-label" for="code">6-digit code</label>
+      <input class="field-input field-mono" type="text" id="code" name="code" inputmode="numeric"
+             pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" required autofocus>
+      <button type="submit" class="btn btn-primary btn-block">Verify and continue</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

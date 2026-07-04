@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Create account — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-card">
+    <span class="eyebrow">New account</span>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-sub">Your password never leaves this form in plain text once submitted — it's hashed with Argon2id on the server before it touches storage.</p>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field-label" for="username">Username</label>
+      <input class="field-input" type="text" id="username" name="username" value="{{ username }}"
+             autocomplete="username" placeholder="3-32 characters" required>
+
+      <label class="field-label" for="email">Email</label>
+      <input class="field-input" type="email" id="email" name="email" value="{{ email }}"
+             autocomplete="email" placeholder="you@example.com" required>
+
+      <label class="field-label" for="password">Password</label>
+      <input class="field-input" type="password" id="password" name="password"
+             autocomplete="new-password" placeholder="At least 10 characters" required>
+
+      <div class="strength-meter" id="strengthMeter" aria-hidden="true">
+        <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-label" id="strengthLabel">Enter a password</div>
+      </div>
+
+      <label class="field-label" for="confirm_password">Confirm password</label>
+      <input class="field-input" type="password" id="confirm_password" name="confirm_password"
+             autocomplete="new-password" placeholder="Repeat your password" required>
+
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+
+<script>
+const pwInput = document.getElementById('password');
+const fill = document.getElementById('strengthFill');
+const label = document.getElementById('strengthLabel');
+
+function estimateStrength(pw) {
+  if (!pw) return {score: 0, label: 'Enter a password'};
+  let pool = 0;
+  if (/[a-z]/.test(pw)) pool += 26;
+  if (/[A-Z]/.test(pw)) pool += 26;
+  if (/[0-9]/.test(pw)) pool += 10;
+  if (/[^\w\s]/.test(pw)) pool += 32;
+  const entropyBits = Math.log2(Math.max(pool, 1)) * pw.length;
+  let score, text;
+  if (pw.length < 10 || entropyBits < 40) { score = 25; text = 'Weak — needs length and variety'; }
+  else if (entropyBits < 60) { score = 55; text = 'Fair — add more variety'; }
+  else if (entropyBits < 80) { score = 80; text = 'Strong'; }
+  else { score = 100; text = 'Very strong'; }
+  return {score, label: `${text} · ~${Math.round(entropyBits)} bits`};
+}
+
+pwInput.addEventListener('input', () => {
+  const {score, label: text} = estimateStrength(pwInput.value);
+  fill.style.width = score + '%';
+  fill.dataset.level = score < 40 ? 'weak' : score < 70 ? 'fair' : score < 90 ? 'strong' : 'vstrong';
+  label.textContent = text;
+});
+</script>
+{% endblock %}

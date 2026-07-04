@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="dash-header">
+  <div>
+    <span class="eyebrow">Account</span>
+    <h1>Hello, {{ user['username'] }}.</h1>
+  </div>
+</section>
+
+<section class="dash-grid">
+  <div class="dash-card">
+    <h3>Account status</h3>
+    <dl class="status-list">
+      <div><dt>Email</dt><dd>{{ user['email'] }}</dd></div>
+      <div><dt>Password</dt><dd><span class="badge badge-ok">Argon2id hash on file</span></dd></div>
+      <div>
+        <dt>Two-factor authentication</dt>
+        <dd>
+          {% if user['totp_enabled'] %}
+            <span class="badge badge-ok">Enabled</span>
+          {% else %}
+            <span class="badge badge-warn">Not enabled</span>
+          {% endif %}
+        </dd>
+      </div>
+      <div><dt>Session</dt><dd><span class="badge badge-ok">Active · expires after 30 min idle</span></dd></div>
+    </dl>
+
+    {% if user['totp_enabled'] %}
+      <form action="{{ url_for('disable_2fa') }}" method="POST" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-ghost btn-sm">Disable 2FA</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('setup_2fa') }}" class="btn btn-primary btn-sm">Enable 2FA</a>
+    {% endif %}
+  </div>
+
+  <div class="dash-card">
+    <h3>Recent account activity</h3>
+    <p class="muted-sub">Every login attempt against your account is recorded, successful or not.</p>
+    <div class="log-terminal">
+      {% if events %}
+        {% for e in events %}
+          <div class="log-line">
+            <span class="log-ts">{{ e['timestamp'][:19] }}Z</span>
+            <span class="log-type">{{ e['event_type'] }}</span>
+            <span class="log-ip">{{ e['ip_address'] }}</span>
+            {% if e['success'] %}
+              <span class="log-status log-ok">success</span>
+            {% else %}
+              <span class="log-status log-fail">failed</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="log-line muted-sub">No activity recorded yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

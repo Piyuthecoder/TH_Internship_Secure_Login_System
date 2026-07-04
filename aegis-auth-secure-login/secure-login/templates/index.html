@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — Secure authentication reference{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Authentication reference implementation</span>
+    <h1>Every credential earns its way in.</h1>
+    <p class="hero-sub">
+      A login system built the way one should be: passwords hashed with Argon2id,
+      every query bound to a parameter, sessions that expire, and a second factor
+      standing behind the first.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Create an account</a>
+      <a href="{{ url_for('login') }}" class="btn btn-ghost">Log in</a>
+    </div>
+  </div>
+
+  <div class="pipeline-card" aria-label="How a password is handled at registration">
+    <div class="pipeline-title">What happens to a password here</div>
+    <ol class="pipeline">
+      <li class="pipeline-step" data-step="1">
+        <span class="pipeline-index">01</span>
+        <div>
+          <div class="pipeline-name">Validate</div>
+          <div class="pipeline-desc">Length, character rules, and format checked server-side before anything is stored.</div>
+        </div>
+      </li>
+      <li class="pipeline-step" data-step="2">
+        <span class="pipeline-index">02</span>
+        <div>
+          <div class="pipeline-name">Hash — Argon2id</div>
+          <div class="pipeline-desc">Memory-hard hashing with a unique salt. The plaintext password is never written to disk.</div>
+        </div>
+      </li>
+      <li class="pipeline-step" data-step="3">
+        <span class="pipeline-index">03</span>
+        <div>
+          <div class="pipeline-name">Store</div>
+          <div class="pipeline-desc">Only the hash is saved, via a parameterized query — never string-built SQL.</div>
+        </div>
+      </li>
+      <li class="pipeline-step" data-step="4">
+        <span class="pipeline-index">04</span>
+        <div>
+          <div class="pipeline-name">Verify, every login</div>
+          <div class="pipeline-desc">A fresh hash comparison, a generic error on mismatch, and lockout after repeated failures.</div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <div class="feature-card">
+    <div class="feature-kicker">Storage</div>
+    <h3>Argon2id password hashing</h3>
+    <p>Winner of the Password Hashing Competition and the current OWASP recommendation. Tuned for memory-hardness so brute-forcing a stolen hash stays expensive.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-kicker">Data access</div>
+    <h3>Parameterized queries, always</h3>
+    <p>Every database call binds user input as a query parameter. There is no code path where a value is concatenated into SQL text.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-kicker">Sessions</div>
+    <h3>Server-side, time-boxed sessions</h3>
+    <p>HttpOnly, SameSite cookies, a 30-minute idle expiry, and a logout that clears the session outright rather than just hiding the UI.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-kicker">Second factor</div>
+    <h3>TOTP-based 2FA</h3>
+    <p>Optional, per-account time-based one-time codes compatible with any authenticator app — enabled from the dashboard in under a minute.</p>
+  </div>
+</section>
+
+{% endblock %}
